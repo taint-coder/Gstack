@@ -1,0 +1,57 @@
+company: apero
+platform: android
+category: photo_video_ai
+monetization: in_app_advertising
+
+targets:
+  apps_per_month: 5
+  monthly_ad_spend_usd: 50000
+  d0_roas_target: 1.0       # 100%
+  d0_roas_kill_threshold: 0.5  # kill campaign if D0 ROAS < 50%
+  d0_roas_scale_threshold: 1.5 # scale if D0 ROAS > 150%
+  max_spend_per_app_day1: 500  # USD, conservative start
+
+apis:
+  sensortower: mcp           # already configured as MCP server
+  meta_marketing: env        # META_ACCESS_TOKEN, META_AD_ACCOUNT_ID
+  meta_ad_library: public    # no auth needed for Ad Library API
+  google_play: env           # GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+  adjust: env                # ADJUST_API_TOKEN, ADJUST_APP_TOKEN
+
+creative_tools:
+  video: runway              # API for video ad generation
+  image: flux                # API for static ad images
+  aspect_ratios:
+    - "9:16"                 # Stories/Reels (primary)
+    - "1:1"                  # Feed
+    - "16:9"                 # Landscape
+
+templates:
+  kotlin_base: templates/android-photo-video/
+  store_listing: templates/store-listing/
+  ad_creative: templates/ad-creative/
+
+geo_targets:
+  tier1: [US, GB, CA, AU, DE, FR, JP, KR]
+  tier2: [BR, MX, IN, ID, TH, VN, PH]
+  launch_geos: [US, BR, IN]   # start with these 3
+
+pipeline:
+  phases:
+    - name: discovery
+      agents: [market-research, idea-generator]
+      checkpoint: idea-approval
+    - name: build
+      agents: [app-designer, app-developer, qa]
+      checkpoint: app-review
+    - name: publish
+      agents: [publisher]
+      checkpoint: store-verify
+    - name: acquire
+      agents: [creative-scanner, creative-generator]
+      checkpoint: creative-review
+      then: [campaign-manager]
+    - name: optimize
+      agents: [analytics, optimizer]
+      checkpoint: weekly-review
+      schedule: "daily"
